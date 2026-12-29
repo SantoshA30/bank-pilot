@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank-Pilot Project Structure</title>
+    <style>
+        :root {
+            --primary: #0b3d91;
+            --primary-light: #2563eb;
+            --accent: #f2a900;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: rgba(15, 23, 42, 0.08);
+            --success: #10b981;
+            --info: #06b6d4;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 1rem;
+            color: white;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .legend {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .legend-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .structure {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .node {
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .node-content {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .node-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+            border-color: var(--primary-light);
+        }
+
+        .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .root {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            font-size: 1.2rem;
+            padding: 1rem 1.5rem;
+        }
+
+        .root .icon {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .folder {
+            border-color: var(--info);
+            border-left-width: 4px;
+        }
+
+        .folder .icon {
+            background: var(--info);
+            color: white;
+        }
+
+        .config {
+            border-color: var(--warning);
+            border-left-width: 4px;
+        }
+
+        .config .icon {
+            background: var(--warning);
+            color: white;
+        }
+
+        .code {
+            border-color: var(--success);
+            border-left-width: 4px;
+        }
+
+        .code .icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .doc {
+            border-color: var(--purple);
+            border-left-width: 4px;
+        }
+
+        .doc .icon {
+            background: var(--purple);
+            color: white;
+        }
+
+        .hidden {
+            border-color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .hidden .icon {
+            background: var(--text-muted);
+            color: white;
+        }
+
+        .description {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 400;
+            margin-left: 0.5rem;
+        }
+
+        .children {
+            margin-left: 3rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .children::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-light), transparent);
+        }
+
+        .children .node {
+            position: relative;
+        }
+
+        .children .node::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 1.5rem;
+            width: 1rem;
+            height: 2px;
+            background: var(--primary-light);
+        }
+
+        .children .node::after {
+            content: '→';
+            position: absolute;
+            left: -0.65rem;
+            top: 1rem;
+            color: var(--primary-light);
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .sub-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            background: var(--accent);
+            color: var(--text);
+            border-radius: 0.25rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .tech-stack {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tech-badge {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.6rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.25rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .file-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .children {
+                margin-left: 1.5rem;
+                padding-left: 1rem;
+            }
+
+            .legend {
+                gap: 1rem;
+            }
+        }
+
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsed .children {
+            display: none;
+        }
+
+        .toggle-icon {
+            margin-left: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .expand-all {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .expand-all button {
+            padding: 0.5rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .expand-all button:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 Bank-Pilot Project Structure</h1>
+            <p>.NET 8 / C# + ASP.NET Core + Angular 18 + Automated Testing Architecture</p>
+        </header>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-icon" style="background: var(--primary);">📁</div>
+                <span>Root Project</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: var(--info);">📂</div>
+                <span>Directory</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: var(--success);">💻</div>
+                <span>Source Code</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: var(--warning);">⚙️</div>
+                <span>Configuration</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon" style="background: var(--purple);">📄</div>
+                <span>Documentation</span>
+            </div>
+        </div>
+
+        <div class="expand-all">
+            <button onclick="toggleAll()">Expand/Collapse All</button>
+        </div>
+
+        <div class="structure">
+            <!-- Root -->
+            <div class="node">
+                <div class="node-content root collapsible" onclick="toggleNode(this)">
+                    <span class="icon">📁</span>
+                    <span>bank-pilot/</span>
+                    <span class="toggle-icon">▼</span>
+                </div>
+                <div class="children">
+
+                    <!-- Backend -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>backend-dotnet/</span>
+                            <span class="sub-label">.NET 8 / C#</span>
+                            <span class="description">ASP.NET Core Backend Solution</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content config">
+                                    <span class="icon">⚙️</span>
+                                    <span>BankPilot.sln</span>
+                                    <span class="description">Solution for API and Test Projects</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content config">
+                                    <span class="icon">⚙️</span>
+                                    <span>BankPilot.slnx</span>
+                                    <span class="description">XML Solution Format</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                    <span class="icon">📂</span>
+                                    <span>src/</span>
+                                    <span class="description">Production Source</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="children">
+                                    <div class="node">
+                                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                            <span class="icon">📂</span>
+                                            <span>BankPilot.Api/</span>
+                                            <span class="description">ASP.NET Core Web API Project</span>
+                                            <span class="toggle-icon">▼</span>
+                                        </div>
+                                        <div class="children">
+                                            <div class="node">
+                                                <div class="node-content config">
+                                                    <span class="icon">⚙️</span>
+                                                    <span>BankPilot.Api.csproj</span>
+                                                    <span class="description">net8.0 Target and NuGet Dependencies</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>Program.cs</span>
+                                                    <span class="description">Host, DI, Middleware and Routes</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content config">
+                                                    <span class="icon">⚙️</span>
+                                                    <span>appsettings.json</span>
+                                                    <span class="description">Application Configuration</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Assistant/</span>
+                                                    <span class="description">AI Chat, Redaction, DTOs and Controller</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Auth/</span>
+                                                    <span class="description">API-Key Middleware, Security and Authentication</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Booking/</span>
+                                                    <span class="description">Controller, Dto, Entity, Repository and Service</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Loan/</span>
+                                                    <span class="description">Applications, Documents, Products and Events</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Notification/</span>
+                                                    <span class="description">Notifications and Background Status Progression</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Profile/</span>
+                                                    <span class="description">Customer Profiles and Linked Products</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Common/</span>
+                                                    <span class="description">Shared Events and Data-Seeding Contracts</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Config/</span>
+                                                    <span class="description">OpenAPI / Swagger Configuration</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>Data/BankPilotDbContext.cs</span>
+                                                    <span class="description">EF Core Context with SQLite Persistence</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Exceptions/</span>
+                                                    <span class="description">API Errors and Global Exception Handler</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content config">
+                                                    <span class="icon">⚙️</span>
+                                                    <span>Properties/launchSettings.json</span>
+                                                    <span class="description">Local Launch Profiles</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>bin/</span>
+                                                    <span class="description">Generated Build Output</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>obj/</span>
+                                                    <span class="description">Generated Intermediate Build Files</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                    <span class="icon">📂</span>
+                                    <span>tests/</span>
+                                    <span class="description">Backend Automated Tests</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="children">
+                                    <div class="node">
+                                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                            <span class="icon">📂</span>
+                                            <span>BankPilot.Tests/</span>
+                                            <span class="description">xUnit Unit &amp; API Integration Tests</span>
+                                            <span class="toggle-icon">▼</span>
+                                        </div>
+                                        <div class="children">
+                                            <div class="node">
+                                                <div class="node-content config">
+                                                    <span class="icon">⚙️</span>
+                                                    <span>BankPilot.Tests.csproj</span>
+                                                    <span class="description">Test SDK, xUnit, NSubstitute and Coverlet</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>TestEnvironment.cs</span>
+                                                    <span class="description">Shared Test Environment Setup</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>Assistant/, Auth/, Booking/, Loan/, Notification/, Profile/</span>
+                                                    <span class="description">Feature Test Folders</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>Feature folders: *.cs</span>
+                                                    <span class="description">Tests, API Factories and Test Support</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>bin/</span>
+                                                    <span class="description">Generated Test Assemblies</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content folder">
+                                                    <span class="icon">📂</span>
+                                                    <span>obj/</span>
+                                                    <span class="description">Generated Intermediate Build Files</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>TestResults/</span>
+                                    <span class="description">Generated by Coverage Runs: coverage.cobertura.xml</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Frontend -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>frontend/</span>
+                            <span class="sub-label">Angular 18</span>
+                            <span class="description">TypeScript SPA Frontend</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content config">
+                                    <span class="icon">⚙️</span>
+                                    <span>package.json</span>
+                                    <span class="description">NPM Dependencies</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content config">
+                                    <span class="icon">⚙️</span>
+                                    <span>angular.json</span>
+                                    <span class="description">Angular Configuration</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content config">
+                                    <span class="icon">⚙️</span>
+                                    <span>tsconfig.json</span>
+                                    <span class="description">TypeScript Config</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                    <span class="icon">📂</span>
+                                    <span>src/</span>
+                                    <span class="description">Application Source</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="children">
+                                    <div class="node">
+                                        <div class="node-content code">
+                                            <span class="icon">💻</span>
+                                            <span>main.ts</span>
+                                            <span class="description">Entry Point</span>
+                                        </div>
+                                    </div>
+                                    <div class="node">
+                                        <div class="node-content code">
+                                            <span class="icon">💻</span>
+                                            <span>index.html</span>
+                                            <span class="description">HTML Root</span>
+                                        </div>
+                                    </div>
+                                    <div class="node">
+                                        <div class="node-content code">
+                                            <span class="icon">💻</span>
+                                            <span>styles.css</span>
+                                            <span class="description">Global Styles</span>
+                                        </div>
+                                    </div>
+                                    <div class="node">
+                                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                            <span class="icon">📂</span>
+                                            <span>app/</span>
+                                            <span class="description">Angular Components</span>
+                                            <span class="toggle-icon">▼</span>
+                                        </div>
+                                        <div class="children">
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>components/</span>
+                                                    <span class="description">UI Components</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>services/</span>
+                                                    <span class="description">HTTP Services</span>
+                                                </div>
+                                            </div>
+                                            <div class="node">
+                                                <div class="node-content code">
+                                                    <span class="icon">💻</span>
+                                                    <span>models/</span>
+                                                    <span class="description">TypeScript Interfaces</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node">
+                                        <div class="node-content folder">
+                                            <span class="icon">📂</span>
+                                            <span>environments/</span>
+                                            <span class="description">Environment Configs</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>public/</span>
+                                    <span class="description">Static Assets</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>coverage/</span>
+                                    <span class="description">Test Coverage Reports</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>dist/</span>
+                                    <span class="description">Production Build</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>node_modules/</span>
+                                    <span class="description">NPM Packages</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Docs -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>docs/</span>
+                            <span class="description">Documentation & Specifications</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                                    <span class="icon">📂</span>
+                                    <span>api/</span>
+                                    <span class="description">OpenAPI Contracts</span>
+                                    <span class="toggle-icon">▼</span>
+                                </div>
+                                <div class="children">
+                                    <div class="node">
+                                        <div class="node-content doc">
+                                            <span class="icon">📄</span>
+                                            <span>*.yaml</span>
+                                            <span class="description">API Specifications</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>postman/</span>
+                                    <span class="description">API Collections</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>ppt/</span>
+                                    <span class="description">Presentations</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content doc">
+                                    <span class="icon">📄</span>
+                                    <span>loan-application.html</span>
+                                    <span class="description">UI Walkthrough</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content doc">
+                                    <span class="icon">📄</span>
+                                    <span>frontend-ui-template.html</span>
+                                    <span class="description">UI Template</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content doc">
+                                    <span class="icon">📄</span>
+                                    <span>project-structure.html</span>
+                                    <span class="description">This File</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documents -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>documents/</span>
+                            <span class="description">Implementation Plans</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content doc">
+                                    <span class="icon">📄</span>
+                                    <span>impl-plan.md</span>
+                                    <span class="description">Task Breakdown</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QA BDD -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>qa_bdd/</span>
+                            <span class="sub-label">Cucumber</span>
+                            <span class="description">BDD Test Framework</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>features/</span>
+                                    <span class="description">Gherkin Feature Files</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Claude Config -->
+                    <div class="node">
+                        <div class="node-content folder collapsible" onclick="toggleNode(this)">
+                            <span class="icon">📂</span>
+                            <span>.claude/</span>
+                            <span class="description">AI Agent Configuration</span>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                        <div class="children">
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>agents/</span>
+                                    <span class="description">Agent Definitions</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>skills/</span>
+                                    <span class="description">Reusable Skills</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>instructions/</span>
+                                    <span class="description">Context Files</span>
+                                </div>
+                            </div>
+                            <div class="node">
+                                <div class="node-content folder">
+                                    <span class="icon">📂</span>
+                                    <span>rules/</span>
+                                    <span class="description">Workflow Rules</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GitHub Config -->
+                    <div class="node">
+                        <div class="node-content folder hidden">
+                            <span class="icon">📂</span>
+                            <span>.github/</span>
+                            <span class="description">GitHub Workflows</span>
+                        </div>
+                    </div>
+
+                    <!-- VSCode Config -->
+                    <div class="node">
+                        <div class="node-content folder hidden">
+                            <span class="icon">📂</span>
+                            <span>.vscode/</span>
+                            <span class="description">Editor Settings</span>
+                        </div>
+                    </div>
+
+                    <!-- Root Config Files -->
+                    <div class="node">
+                        <div class="node-content config">
+                            <span class="icon">⚙️</span>
+                            <span>CLAUDE.md</span>
+                            <span class="description">Project Instructions</span>
+                        </div>
+                    </div>
+                    <div class="node">
+                        <div class="node-content config">
+                            <span class="icon">⚙️</span>
+                            <span>.mcp.json</span>
+                            <span class="description">MCP Server Config</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding: 1.5rem; background: var(--card-bg); border-radius: 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+            <p><strong>Technology Stack:</strong></p>
+            <div class="tech-stack" style="justify-content: center; margin-top: 1rem;">
+                <span class="tech-badge">.NET 8</span>
+                <span class="tech-badge">C#</span>
+                <span class="tech-badge">ASP.NET Core</span>
+                <span class="tech-badge">.NET CLI / NuGet</span>
+                <span class="tech-badge">EF Core / SQLite</span>
+                <span class="tech-badge">Swagger / OpenAPI</span>
+                <span class="tech-badge">Angular 18</span>
+                <span class="tech-badge">TypeScript</span>
+                <span class="tech-badge">Cucumber BDD</span>
+                <span class="tech-badge">xUnit</span>
+                <span class="tech-badge">NSubstitute</span>
+                <span class="tech-badge">ASP.NET Core MVC Testing</span>
+                <span class="tech-badge">Coverlet</span>
+                <span class="tech-badge">Karma/Jasmine</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleNode(element) {
+            const node = element.parentElement;
+            node.classList.toggle('collapsed');
+            const icon = element.querySelector('.toggle-icon');
+            if (icon) {
+                icon.textContent = node.classList.contains('collapsed') ? '▶' : '▼';
+            }
+        }
+
+        let allExpanded = true;
+        function toggleAll() {
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                if (allExpanded) {
+                    node.classList.add('collapsed');
+                    const icon = node.querySelector('.toggle-icon');
+                    if (icon) icon.textContent = '▶';
+                } else {
+                    node.classList.remove('collapsed');
+                    const icon = node.querySelector('.toggle-icon');
+                    if (icon) icon.textContent = '▼';
+                }
+            });
+            allExpanded = !allExpanded;
+        }
+    </script>
+</body>
+</html>

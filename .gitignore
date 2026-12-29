@@ -1,0 +1,15 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/backend-dotnet/src/BankPilot.Api/bin/Debug
+/backend-dotnet/src/BankPilot.Api/obj
+/backend-dotnet/tests/BankPilot.Tests/bin
+/backend-dotnet/tests/BankPilot.Tests/obj
+/backend-dotnet/src/BankPilot.Api/Properties/launchSettings.json
+/backend-dotnet/src/BankPilot.Api/bin
+/scratch-verify/
+.vs/
+*.user
+.env
+.env.*
